@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammatik-Abenteuer mit Lina</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1b1b;--yel:#ffe14d;--blue:#3aa0ff;--red:#ff5a5f;--green:#3ccf7a;--paper:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Comic Neue',cursive;background:#fff3c4;background-image:radial-gradient(#f5c84c 1.5px,transparent 1.5px);background-size:16px 16px;color:var(--ink);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--blue);border-bottom:4px solid var(--ink)}
+h1{font-family:'Bangers',cursive;letter-spacing:2px;margin:0;color:#fff;text-shadow:3px 3px 0 var(--ink);font-size:clamp(22px,4vw,36px)}
+.bank{background:var(--yel);border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;box-shadow:4px 4px 0 var(--ink);font-size:18px;display:flex;gap:8px;align-items:center}
+.bank.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.25) rotate(-4deg)}}
+main{max-width:960px;margin:0 auto;padding:18px}
+.stage{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+@media(max-width:700px){.stage{grid-template-columns:1fr}.avatar{max-width:150px;margin:auto}}
+.avatar svg{width:100%;filter:drop-shadow(4px 4px 0 var(--ink))}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px 18px;box-shadow:5px 5px 0 var(--ink);font-size:19px;margin-bottom:16px}
+.bubble:before{content:"";position:absolute;left:-22px;top:28px;border:11px solid transparent;border-right:20px solid var(--ink)}
+@media(max-width:700px){.bubble:before{display:none}}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:18px;box-shadow:6px 6px 0 var(--ink)}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{cursor:pointer;border:3px solid var(--ink);border-radius:12px;padding:14px;box-shadow:4px 4px 0 var(--ink);transition:.15s;background:#fff}
+.card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.card h3{font-family:'Bangers',cursive;letter-spacing:1px;margin:0 0 6px;font-size:22px}
+.card small{display:block;margin-top:6px;font-weight:700}
+.c1{background:#ffd6e0}.c2{background:#d6f0ff}.c3{background:#e0ffd6}.c4{background:#fff0c2}.c5{background:#ead6ff}.c6{background:#ffe3cc}
+button.btn{font-family:'Bangers',cursive;letter-spacing:1px;font-size:20px;border:3px solid var(--ink);border-radius:10px;padding:8px 16px;background:var(--yel);box-shadow:3px 3px 0 var(--ink);cursor:pointer;margin:4px}
+button.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.opt{display:block;width:100%;text-align:left;font-family:'Comic Neue';font-weight:700;font-size:18px;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:10px 14px;margin:8px 0;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opt:hover{background:#fffbe0}
+.opt.right{background:#c9f7d8}.opt.wrong{background:#ffd0d0}
+.q{font-size:21px;font-weight:700;margin:8px 0 12px}
+.q mark{background:var(--yel);padding:0 4px;border-radius:4px}
+.words span{display:inline-block;padding:6px 8px;margin:3px;border:2px solid var(--ink);border-radius:8px;background:#fff;cursor:pointer;font-size:19px}
+.words span.sel{background:var(--yel)}
+.words span.ok{background:#c9f7d8}.words span.bad{background:#ffd0d0}
+.prog{height:16px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}
+.prog div{height:100%;background:var(--green);transition:.3s}
+.info{font-size:17px;line-height:1.5}
+.info table{border-collapse:collapse;width:100%;font-size:15px}
+.info td,.info th{border:2px solid var(--ink);padding:6px;vertical-align:top;background:#fff}
+.info th{background:var(--yel)}
+.coin{position:fixed;font-size:30px;pointer-events:none;animation:fly 1s forwards;z-index:9}
+@keyframes fly{to{transform:translateY(-140px);opacity:0}}
+.boom{font-family:'Bangers';font-size:28px;color:var(--red);text-shadow:2px 2px 0 var(--ink)}
+.shop{display:flex;flex-wrap:wrap;gap:10px}
+.shop .card{flex:1 1 140px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>💥 Grammatik-Abenteuer mit Lina</h1>
+  <div class="bank" id="bank">🐷 <span id="cents">0</span> ct</div>
+</header>
+<main>
+  <div class="stage">
+    <div class="avatar" id="avatar"></div>
+    <div>
+      <div class="bubble" id="say">Hi, ich bin Lina! 👋 Heute trainieren wir <b>Attribute</b> und <b>Adverbialsätze</b>. Für jede richtige Antwort kommen Eurocent in dein Sparschwein!</div>
+      <div class="panel" id="app"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ---------- Avatar ----------
+function avatarSVG(mood){
+  const mouth = mood==='happy' ? '<path d="M82 128 Q100 148 118 128" stroke="#1b1b1b" stroke-width="4" fill="#ff7b8a"/>'
+              : mood==='sad' ? '<path d="M84 138 Q100 126 116 138" stroke="#1b1b1b" stroke-width="4" fill="none"/>'
+              : '<path d="M86 132 Q100 140 114 132" stroke="#1b1b1b" stroke-width="4" fill="none"/>';
+  const brows = mood==='sad' ? '<path d="M70 86 L88 92 M130 86 L112 92" stroke="#1b1b1b" stroke-width="4"/>' : '<path d="M70 88 Q80 82 90 88 M110 88 Q120 82 130 88" stroke="#1b1b1b" stroke-width="4" fill="none"/>';
+  return `<svg viewBox="0 0 200 260">
+  <path d="M40 120 Q30 40 100 30 Q170 40 160 120 L170 190 L30 190 Z" fill="#7a3b1e" stroke="#1b1b1b" stroke-width="4"/>
+  <rect x="55" y="185" width="90" height="70" rx="20" fill="#ff5a5f" stroke="#1b1b1b" stroke-width="4"/>
+  <rect x="88" y="160" width="24" height="30" fill="#ffd2b0" stroke="#1b1b1b" stroke-width="4"/>
+  <ellipse cx="100" cy="110" rx="52" ry="58" fill="#ffd2b0" stroke="#1b1b1b" stroke-width="4"/>
+  <path d="M50 95 Q60 45 100 50 Q140 45 152 95 Q130 70 100 72 Q70 70 50 95Z" fill="#7a3b1e" stroke="#1b1b1b" stroke-width="4"/>
+  <circle cx="150" cy="60" r="12" fill="#ffe14d" stroke="#1b1b1b" stroke-width="3"/>
+  ${brows}
+  <circle cx="80" cy="105" r="13" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><circle cx="120" cy="105" r="13" fill="#fff" stroke="#1b1b1b" stroke-width="3"/>
+  <circle cx="82" cy="107" r="6" fill="#1b1b1b"/><circle cx="122" cy="107" r="6" fill="#1b1b1b"/>
+  <circle cx="84" cy="104" r="2" fill="#fff"/><circle cx="124" cy="104" r="2" fill="#fff"/>
+  <path d="M62 104 h36 M102 104 h36" stroke="#1b1b1b" stroke-width="3" fill="none"/>
+  <circle cx="68" cy="125" r="7" fill="#ff9aa8" opacity=".7"/><circle cx="132" cy="125" r="7" fill="#ff9aa8" opacity=".7"/>
+  ${mouth}
+  <text x="100" y="230" font-family="Bangers" font-size="22" text-anchor="middle" fill="#fff">LINA</text>
+  </svg>`;
+}
+function mood(m){document.getElementById('avatar').innerHTML=avatarSVG(m)}
+function say(t){document.getElementById('say').innerHTML=t}
+mood('neutral');
+
+// ---------- Belohnung ----------
+let cents=0;
+try{cents=parseInt(localStorage.getItem('lina_cents')||'0')}catch(e){}
+function updBank(){document.getElementById('cents').textContent=cents;
+  const b=document.getElementById('bank');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  try{localStorage.setItem('lina_cents',cents)}catch(e){}}
+updBank();
+function reward(n,ev){cents+=n;updBank();
+  const c=document.createElement('div');c.className='coin';c.textContent='🪙+'+n;
+  c.style.left=((ev&&ev.clientX)||innerWidth/2)+'px';c.style.top=((ev&&ev.clientY)||200)+'px';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),1000)}
+const praise=['Super! 🌟','Klasse gemacht!','Bingo! 💥','Stark!','Genau richtig!','Wow, du bist ein Profi!'];
+const comfort=['Fast! Schau nochmal genau hin.','Nicht schlimm – Fehler helfen beim Lernen!','Knapp daneben! 💪'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+// ---------- Daten ----------
+const attrTypes=['Adjektivattribut','präpositionales Attribut','Genitivattribut','Apposition'];
+const attrQ=[
+ ['Die <mark>neugierige</mark> Schülerin beobachtet das Experiment.','Adjektivattribut'],
+ ['Der Nobelpreis <mark>für Chemie</mark> ging an eine Forscherin.','präpositionales Attribut'],
+ ['Die Idee <mark>des Erfinders</mark> war genial.','Genitivattribut'],
+ ['Marie Curie, <mark>eine berühmte Physikerin</mark>, erhielt zwei Nobelpreise.','Apposition'],
+ ['Wir bauen ein Modell <mark>aus Holz</mark>.','präpositionales Attribut'],
+ ['Das Labor <mark>der Universität</mark> ist modern.','Genitivattribut'],
+ ['Ein <mark>schneller</mark> Zug fährt durch den Tunnel.','Adjektivattribut'],
+ ['Herr Klein, <mark>unser Physiklehrer</mark>, zeigt einen Versuch.','Apposition'],
+ ['Sie trägt Handschuhe <mark>mit Schutzschicht</mark>.','präpositionales Attribut'],
+ ['Die <mark>dunklen</mark> Gläser schützen die Augen.','Adjektivattribut'],
+ ['Der Erfolg <mark>des Teams</mark> freut alle.','Genitivattribut'],
+ ['Berlin, <mark>die Hauptstadt Deutschlands</mark>, hat viele Museen.','Apposition']
+];
+// Bezugswort finden: Satz, Attribut, Bezugswort
+const bezQ=[
+ ['Die junge Forscherin trägt eine Schutzbrille.','junge','Forscherin'],
+ ['Eine Brille mit Schutzgläsern liegt auf dem Tisch.','mit Schutzgläsern','Brille'],
+ ['Der Erfolg der Forscherin ist groß.','der Forscherin','Erfolg'],
+ ['Wir sehen eine neuartige Technik.','neuartige','Technik'],
+ ['Die Bauteile zum Auswechseln liegen bereit.','zum Auswechseln','Bauteile'],
+ ['Melitta Benz, eine Hausfrau aus Dresden, erfand den Kaffeefilter.','eine Hausfrau aus Dresden','Melitta Benz']
+];
+// Was-für-Frage
+const wasQ=[
+ ['Eine Brille mit Schutzgläsern','Was für eine Brille?',['Wo ist die Brille?','Wann kommt die Brille?','Warum eine Brille?']],
+ ['Ein Rucksack aus Leder','Was für ein Rucksack?',['Wessen Rucksack?','Wie lange der Rucksack?','Wohin der Rucksack?']],
+ ['Ein spannendes Buch','Was für ein Buch?',['Warum ein Buch?','Wann ein Buch?','Wozu ein Buch?']],
+ ['Ein Kuchen mit Kirschen','Was für ein Kuchen?',['Unter welcher Bedingung ein Kuchen?','Seit wann ein Kuchen?','Wo ein Kuchen?']]
+];
+// Umstellprobe: Ist das ein Attribut?
+const umQ=[
+ ['Die junge Forscherin trägt eine Schutzbrille mit dunklen Gläsern.','Eine Schutzbrille mit dunklen Gläsern trägt die junge Forscherin.','Ja – „mit dunklen Gläsern“ bleibt bei „Schutzbrille“. Es ist ein Attribut.',true],
+ ['Die Forscherin arbeitet im Labor.','Im Labor arbeitet die Forscherin.','Nein – „im Labor“ lässt sich allein verschieben. Es ist ein eigenes Satzglied (Adverbiale), kein Attribut.',false],
+ ['Das Buch des Lehrers liegt auf dem Pult.','Auf dem Pult liegt das Buch des Lehrers.','Ja – „des Lehrers“ bleibt bei „Buch“. Es ist ein Attribut.',true],
+ ['Am Morgen beginnt das Experiment.','Das Experiment beginnt am Morgen.','Nein – „am Morgen“ ist ein eigenes Satzglied (Zeitangabe).',false]
+];
+const advTypes=['Temporalsatz','Kausalsatz','Konditionalsatz','Konsekutivsatz','Finalsatz','Modalsatz','Konzessivsatz'];
+const advInfo={Temporalsatz:['Zeit','Wann …? Seit wann …? Wie lange …?','nachdem, als, während, bis, bevor, solange, sobald'],
+Kausalsatz:['Grund','Warum …?','weil, da'],Konditionalsatz:['Bedingung','Unter welcher Bedingung …?','wenn, falls, sofern'],
+Konsekutivsatz:['Folge','Mit welcher Folge …?','sodass (auch: so …, dass)'],Finalsatz:['Absicht, Zweck','Wozu …?','damit'],
+Modalsatz:['Art und Weise','Wie …?','indem, dadurch/ohne, dass, wie, als (ob)'],Konzessivsatz:['Einräumung','Trotz welcher Umstände …?','obwohl, obgleich, obschon, auch wenn']};
+const advQ=[
+ ['<mark>Nachdem wir gegessen hatten</mark>, gingen wir ins Museum.','Temporalsatz'],
+ ['<mark>Weil es regnet</mark>, bleiben wir drinnen.','Kausalsatz'],
+ ['<mark>Falls du Zeit hast</mark>, hilf mir bitte.','Konditionalsatz'],
+ ['Es war sehr laut, <mark>sodass niemand etwas verstand</mark>.','Konsekutivsatz'],
+ ['Ich übe jeden Tag, <mark>damit ich besser werde</mark>.','Finalsatz'],
+ ['Sie löste die Aufgabe, <mark>indem sie eine Skizze zeichnete</mark>.','Modalsatz'],
+ ['<mark>Obwohl er müde war</mark>, lernte er weiter.','Konzessivsatz'],
+ ['<mark>Während die Lehrerin erklärte</mark>, schrieben wir mit.','Temporalsatz'],
+ ['<mark>Da der Akku leer war</mark>, ging das Handy aus.','Kausalsatz'],
+ ['<mark>Wenn die Sonne scheint</mark>, fahren wir an den See.','Konditionalsatz'],
+ ['Der Hund bellte so laut, <mark>dass alle aufwachten</mark>.','Konsekutivsatz'],
+ ['Er tat so, <mark>als ob er nichts gehört hätte</mark>.','Modalsatz'],
+ ['<mark>Auch wenn es schwierig ist</mark>, gebe ich nicht auf.','Konzessivsatz'],
+ ['Wir sprechen leise, <mark>damit das Baby schläft</mark>.','Finalsatz'],
+ ['<mark>Sobald es klingelt</mark>, packen wir ein.','Temporalsatz']
+];
+const conjQ=[
+ ['___ das Gerät mit Solarenergie betrieben wird, ist es umweltfreundlich.','Weil',['Obwohl','Damit','Indem']],
+ ['___ das Projekt gelingt, braucht es Vorbereitungen.','Damit',['Weil','Sodass','Obwohl']],
+ ['___ Flugzeuge schwer sind, können sie fliegen.','Obwohl',['Weil','Damit','Falls']],
+ ['Der Luftwiderstand wird verkleinert, ___ Unterdruck erzeugt wird.','indem',['obwohl','damit','falls']],
+ ['___ das Experiment begann, waren wir neugierig.','Als',['Damit','Obwohl','Sodass']],
+ ['Viele unterstützen das Projekt, ___ es bald getestet werden kann.','sodass',['obwohl','als','falls']],
+ ['___ diese Technik funktioniert, wird sie das Transportwesen revolutionieren.','Falls',['Obwohl','Damit','Nachdem']]
+];
+const frageQ=advTypes.map(t=>[t,advInfo[t][1]]);
+
+// ---------- App ----------
+const app=document.getElementById('app');
+function menu(){
+  mood('happy');say('Was möchtest du üben? Für jede richtige Antwort gibt es <b>Eurocent</b>! 🪙');
+  app.innerHTML=`<div class="menu">
+   <div class="card c4" onclick="theory()"><h3>📖 Merkwissen</h3>Infokästen aus dem Buch<small>zum Nachlesen</small></div>
+   <div class="card c1" onclick="startQuiz('attr')"><h3>🔍 Attribut-Detektiv</h3>Welche Attributart ist das?<small>+5 ct pro Treffer</small></div>
+   <div class="card c2" onclick="startBez()"><h3>🎯 Bezugswort-Jagd</h3>Klicke das Bezugswort an.<small>+5 ct pro Treffer</small></div>
+   <div class="card c3" onclick="startQuiz('was')"><h3>❓ Was für …?</h3>Richtige Frage &amp; Umstellprobe<small>+5 ct pro Treffer</small></div>
+   <div class="card c5" onclick="startQuiz('adv')"><h3>🧩 Adverbialsatz-Profi</h3>Welche Art von Nebensatz?<small>+10 ct pro Treffer</small></div>
+   <div class="card c6" onclick="startQuiz('conj')"><h3>🔗 Konjunktion einsetzen</h3>Fülle die Lücke.<small>+10 ct pro Treffer</small></div>
+   <div class="card c2" onclick="startQuiz('frage')"><h3>🕵️ Frageprobe</h3>Welche Frage passt?<small>+10 ct pro Treffer</small></div>
+   <div class="card c1" onclick="startQuiz('mix')"><h3>🏆 Großer Abschlusstest</h3>Alles gemischt!<small>+20 ct pro Treffer</small></div>
+   <div class="card c4" onclick="shop()"><h3>🐷 Sparschwein</h3>Was kannst du dir „kaufen“?<small>${cents} ct gespart</small></div>
+  </div>`;
+}
+function theory(){
+  mood('neutral');say('Hier ist das Wichtigste aus dem Buch. Lies es dir in Ruhe durch! 📚');
+  app.innerHTML=`<div class="info">
+  <h3 class="boom">ATTRIBUTE (Beifügungen)</h3>
+  <ul><li>Attribute <b>bestimmen ein Bezugswort</b> (meist ein Nomen) <b>näher</b>.</li>
+  <li>Ein Attribut ist <b>nur ein Teil eines Satzglieds</b>. Bei der <b>Umstellprobe</b> bleibt es bei seinem Bezugswort.</li>
+  <li>Attribute stehen <b>vor oder nach</b> dem Bezugswort. Man fragt mit <b>„Was für …?“</b>.</li></ul>
+  <table><tr><th>Art</th><th>Beispiel</th></tr>
+  <tr><td>Adjektivattribut</td><td>eine <mark>neuartige</mark> Technik</td></tr>
+  <tr><td>präpositionales Attribut</td><td>der Nobelpreis <mark>für Physik</mark></td></tr>
+  <tr><td>Genitivattribut</td><td>der Erfolg <mark>der Forscherin</mark></td></tr>
+  <tr><td>Apposition (Nomen im gleichen Kasus, nachgestellt, mit Kommas)</td><td>Melitta Benz, <mark>eine Hausfrau aus Dresden</mark>, …</td></tr></table>
+  <h3 class="boom">ADVERBIALSÄTZE</h3>
+  <table><tr><th>Art</th><th>Bedeutung</th><th>Frageprobe</th><th>Konjunktionen</th></tr>
+  ${advTypes.map(t=>`<tr><td><b>${t}</b></td><td>${advInfo[t][0]}</td><td>${advInfo[t][1]}</td><td><i>${advInfo[t][2]}</i></td></tr>`).join('')}
+  </table></div><br><button class="btn" onclick="menu()">⬅ Zurück</button>`;
+}
+
+let Q=[],qi=0,score=0,val=5;
+function mkQuestions(type){
+  if(type==='attr') return shuffle(attrQ).map(([s,a])=>({text:s,ask:'Welche Attributart ist markiert?',right:a,opts:attrTypes,hint:a==='Apposition'?'Ein Nomen mit Kommas, im gleichen Kasus wie das Bezugswort.':a==='Genitivattribut'?'Frage „Wessen?“ – das Attribut steht im Genitiv.':a==='präpositionales Attribut'?'Das Attribut beginnt mit einer Präposition.':'Ein Adjektiv steht vor dem Nomen.'}));
+  if(type==='was') return shuffle([
+    ...wasQ.map(([s,r,w])=>({text:s,ask:'Mit welcher Frage erfragst du das Attribut?',right:r,opts:shuffle([r,...w]),hint:'Attribute erfragt man mit „Was für …?“'})),
+    ...umQ.map(([a,b,e,isA])=>({text:a+'<br><small>➡ Umstellprobe: '+b+'</small>',ask:'Ist der umgestellte Teil ein Attribut?',right:isA?'Ja, ein Attribut':'Nein, ein eigenes Satzglied',opts:['Ja, ein Attribut','Nein, ein eigenes Satzglied'],hint:e}))]);
+  if(type==='adv') return shuffle(advQ).map(([s,a])=>({text:s,ask:'Welcher Adverbialsatz ist markiert?',right:a,opts:shuffle(advTypes).slice(0,0).concat(shuffle([a,...shuffle(advTypes.filter(x=>x!==a)).slice(0,3)])),hint:`${a} (${advInfo[a][0]}) – Frage: ${advInfo[a][1]} – Konjunktionen: ${advInfo[a][2]}`}));
+  if(type==='conj') return shuffle(conjQ).map(([s,r,w])=>({text:s.replace('___','<mark>___</mark>'),ask:'Welche Konjunktion passt?',right:r,opts:shuffle([r,...w]),hint:'Richtig ist „'+r+'“.'}));
+  if(type==='frage') return shuffle(frageQ).map(([t,f])=>({text:'<b>'+t+'</b> ('+advInfo[t][0]+')',ask:'Mit welcher Frageprobe findest du ihn?',right:f,opts:shuffle([f,...shuffle(frageQ.filter(x=>x[0]!==t).map(x=>x[1])).slice(0,3)]),hint:t+': '+f}));
+  if(type==='mix') return shuffle([...mkQuestions('attr').slice(0,4),...mkQuestions('adv').slice(0,4),...mkQuestions('conj').slice(0,2)]);
+}
+function startQuiz(type){
+  Q=mkQuestions(type);qi=0;score=0;val={attr:5,was:5,adv:10,conj:10,frage:10,mix:20}[type];
+  mood('happy');say(type==='mix'?'Der große Abschlusstest! Jede richtige Antwort bringt <b>20 ct</b>. Los geht’s! 🚀':'Los geht’s! Lies genau und denk an die Merkregeln. 😊');
+  showQ();
+}
+function showQ(){
+  if(qi>=Q.length) return finish();
+  const q=Q[qi];
+  app.innerHTML=`<div class="top"><b>Frage ${qi+1} / ${Q.length}</b><b>✅ ${score}</b></div>
+  <div class="prog"><div style="width:${qi/Q.length*100}%"></div></div>
+  <div class="q">${q.text}</div><p><b>${q.ask}</b></p>
+  <div id="opts">${q.opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=ev=>answer(b,ev));
+}
+function answer(b,ev){
+  const q=Q[qi];const all=document.querySelectorAll('.opt');all.forEach(x=>x.disabled=true);
+  const ok=b.textContent===q.right;
+  all.forEach(x=>{if(x.textContent===q.right)x.classList.add('right')});
+  if(ok){score++;reward(val,ev);mood('happy');say(rnd(praise)+` <b>+${val} ct</b> 🪙`)}
+  else{b.classList.add('wrong');mood('sad');say(rnd(comfort)+'<br><small>💡 '+q.hint+'</small>')}
+  document.getElementById('fb').innerHTML=`<button class="btn" onclick="qi++;showQ()">Weiter ➡</button>`;
+}
+function finish(){
+  const perfect=score===Q.length;
+  let bonus=perfect?val*3:0;
+  if(bonus){cents+=bonus;updBank()}
+  mood('happy');
+  say(perfect?`WOW! Alles richtig! 🏆 Du bekommst einen <b>Bonus von ${bonus} ct</b>!`:`Geschafft! Du hast ${score} von ${Q.length} richtig. Übung macht den Meister! 💪`);
+  app.innerHTML=`<div style="text-align:center"><div class="boom" style="font-size:44px">${perfect?'PERFEKT!':'GESCHAFFT!'}</div>
+  <p style="font-size:22px">${score} / ${Q.length} richtig</p><p style="font-size:20px">🐷 Kontostand: <b>${(cents/100).toFixed(2).replace('.',',')} €</b></p>
+  <button class="btn" onclick="menu()">🏠 Menü</button></div>`;
+}
+
+// Bezugswort-Jagd
+let B=[],bi=0,bscore=0;
+function startBez(){B=shuffle(bezQ);bi=0;bscore=0;mood('happy');say('Das <mark>gelbe</mark> Wort ist ein Attribut. Klicke auf das <b>Bezugswort</b>, das es näher bestimmt! 🎯');showB()}
+function showB(){
+  if(bi>=B.length){Q=B;score=bscore;val=5;return finish()}
+  const [s,attr,bez]=B[bi];
+  // Wörter zerlegen, Attribut als Block
+  const parts=s.replace(attr,'§').split(' ');
+  let html='';parts.forEach(p=>{
+    if(p.includes('§')){html+=`<span style="background:#ffe14d;cursor:default">${p.replace('§',attr)}</span>`}
+    else html+=`<span class="w">${p}</span>`});
+  // Mehrwortiges Bezugswort (Melitta Benz)
+  app.innerHTML=`<div class="top"><b>Satz ${bi+1} / ${B.length}</b><b>✅ ${bscore}</b></div>
+  <div class="prog"><div style="width:${bi/B.length*100}%"></div></div>
+  <div class="words">${html}</div><div id="fb"></div>`;
+  document.querySelectorAll('.words .w').forEach(w=>w.onclick=ev=>{
+    const clean=w.textContent.replace(/[.,]/g,'');
+    const ok=bez.split(' ').includes(clean);
+    document.querySelectorAll('.words .w').forEach(x=>{x.onclick=null;if(bez.split(' ').includes(x.textContent.replace(/[.,]/g,'')))x.classList.add('ok')});
+    if(ok){bscore++;reward(5,ev);mood('happy');say(rnd(praise)+' <b>+5 ct</b> 🪙')}
+    else{w.classList.add('bad');mood('sad');say(`Nicht ganz. Frag: <b>Was für …?</b> Das Bezugswort ist „<b>${bez}</b>“.`)}
+    document.getElementById('fb').innerHTML=`<br><button class="btn" onclick="bi++;showB()">Weiter ➡</button>`;
+  });
+}
+
+// Sparschwein
+function shop(){
+  mood('happy');
+  say(`Du hast schon <b>${(cents/100).toFixed(2).replace('.',',')} €</b> gespart! Für ein Ziel brauchst du genug Cent. 🐷`);
+  const goals=[[50,'🍬','Kaugummi'],[100,'🍦','Eiskugel'],[200,'📒','Stickerheft'],[500,'🎟️','Kinokarte'],[1000,'🏆','Grammatik-Pokal']];
+  app.innerHTML=`<div class="shop">${goals.map(([c,i,n])=>`<div class="card ${cents>=c?'c3':''}"><div style="font-size:44px">${i}</div><b>${n}</b><br>${c} ct<br>${cents>=c?'✅ erreicht!':'🔒 noch '+(c-cents)+' ct'}</div>`).join('')}</div>
+  <br><button class="btn" onclick="menu()">⬅ Zurück</button>
+  <button class="btn" style="background:#ffd0d0" onclick="if(confirm('Sparschwein wirklich leeren?')){cents=0;updBank();shop()}">Sparschwein leeren</button>`;
+}
+menu();
+</script>
+</body>
+</html>
